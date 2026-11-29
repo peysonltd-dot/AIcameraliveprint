@@ -329,7 +329,7 @@
 
                     {/* Header - 臺灣觀光品牌識別與多國語言切換 */}
                     <div className="text-center z-20 flex flex-col items-center flex-shrink-0 w-full pt-1 relative">
-                        <div className="innoserve-event"><div className="event-brand health-brand"><h1 className="health-event-title health-title-art"><img src="assets/health/event-title.webp" width="1000" height="444" alt="腸保健康「袋」走幸福" fetchPriority="high" /></h1><p className="health-event-subtitle">大腸癌篩檢衛教宣導活動</p></div></div>
+                        <div className="innoserve-event"><div className="event-brand health-brand"><p className="health-event-eyebrow">臺南愛(AI)腸篩-</p><h1 className="health-event-title health-title-art"><img src="assets/health/event-title.webp" width="1000" height="444" alt="腸保健康「袋」走幸福" fetchPriority="high" /></h1></div></div>
 
                         {/* 🌐 多國語言切換 (切換繁中 / 日本語 / English) */}
                         <div className="tourism-language absolute right-0 top-0 flex items-center gap-1.5 bg-stone-950/80 p-1 rounded-full border border-orange-400/30 shadow-lg backdrop-blur-md">
@@ -508,6 +508,11 @@
 
                     {/* Footer */}
                     <div className="w-full flex flex-col items-center justify-center gap-2 pt-2 z-10">
+                        {step === 'home' && (
+                            <div className="health-slogan-row">
+                                <img src="assets/health/screening-slogan.webp" width="600" height="261" alt="定期篩檢 守護健康" decoding="async" />
+                            </div>
+                        )}
                         {step === 'home' && (
                             <div className="tourism-photo-notice w-full text-center text-xs sm:text-sm leading-relaxed px-2">
                                 <p>點擊「開始體驗」，即同意照片與生成影像用於本次活動的 AI 生成、重新生成及客製製作。</p>
