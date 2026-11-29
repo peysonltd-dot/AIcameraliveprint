@@ -1,14 +1,13 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-    <script src="event-gate.js?v=20261117-audit"></script>
+    <script src="event-gate.js?v=20261130-1"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>2026 AI camera控制台</title>
     <link rel="stylesheet" href="assets/build/ui.css?v=20261117-audit">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Noto+Sans+TC:wght@300;500;700;900&display=swap" rel="stylesheet">
-    <script src="print-composer.js?v=20261117-audit"></script>
     
     <style>
         :root { --ai-cyan: #00f2ff; --ai-pink: #ff00d0; }
@@ -590,15 +589,6 @@
             if (!imageUrl) return alert('圖片還沒準備好！');
             return runDownload(taskId, 'original', (_, signal) => readDownloadBlob(imageUrl, signal));
         }
-        function downloadCompositeImage(taskId, event) {
-            const task = localTasksCache[taskId];
-            const imageUrl = selectedOriginalUrl(taskId);
-            if (!imageUrl) return alert('客人選擇的圖片還沒準備好！');
-            return runDownload(taskId, 'composite', (onProgress, signal) => {
-                if (!window.PrintComposer) throw new Error('合成程式尚未載入，請按 Ctrl＋F5 後重試');
-                return PrintComposer.compose(imageUrl, { onProgress, signal });
-            });
-        }
 
         function triggerDualUpload(taskId, targetType) {
             currentUploadTaskId = taskId; document.getElementById(`global-file-input-${targetType}`).click();
@@ -806,12 +796,9 @@ function matchesOrderSearch(task,query){
                     chosenImgSrc ? `
                         <span class="text-[10px] font-bold text-emerald-400 mb-1 text-center w-full block font-sans"><i class="fa-solid fa-trophy mr-1 text-emerald-400"></i> 客人已選: ${task.chosenDesign} 款</span>
                         <img loading="lazy" decoding="async" onerror="retryPreview(this)" src="${API_BASE_URL}/api/preview/${task.id}/${task.chosenDesign}" class="w-24 h-24 object-cover rounded-xl border-2 border-emerald-500 shadow-[0_0_15px_rgba(16,185,129,0.25)] mx-auto" />
-                        <div class="grid grid-cols-2 gap-2 mt-2">
-                            <button data-download-key="original:${task.id}" data-download-label="原圖" onclick="downloadOriginal(null, '${task.id}', event)" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold py-2 px-2 rounded-lg text-[11px] transition-all flex items-center justify-center gap-1 border border-slate-600">
-                                <i class="fa-solid fa-download"></i> 原圖
-                            </button>
-                            <button data-download-key="composite:${task.id}" data-download-label="下載帆布袋合成 PNG" onclick="downloadCompositeImage('${task.id}', event)" class="bg-orange-600 hover:bg-orange-500 text-white font-bold py-2 px-2 rounded-lg text-[11px] transition-all flex items-center justify-center gap-1 border border-orange-400/70">
-                                <i class="fa-solid fa-download"></i> 下載帆布袋合成 PNG
+                        <div class="grid grid-cols-1 gap-2 mt-2">
+                            <button data-download-key="original:${task.id}" data-download-label="下載角色原圖" onclick="downloadOriginal(null, '${task.id}', event)" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold py-2 px-2 rounded-lg text-[11px] transition-all flex items-center justify-center gap-1 border border-slate-600">
+                                <i class="fa-solid fa-download"></i> 下載角色原圖
                             </button>
                         </div>
                     ` : `
@@ -974,6 +961,7 @@ function matchesOrderSearch(task,query){
     </script>
 </body>
 </html>
+
 
 
 

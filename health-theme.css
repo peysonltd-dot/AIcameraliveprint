@@ -1,0 +1,36 @@
+/* 2026-11-30: health education event. Presentation only. */
+:root{--ai-cyan:#137c66;--ai-pink:#ce4779;--ai-dark:#f5faf8;--tourism-orange:#137c66;--tourism-cream:#fffdf4;--tourism-ink:#183f53}
+html,body,.cyber-bg{background:#f5faf8!important;color:#183f53!important}
+body,.cyber-bg{background-image:radial-gradient(ellipse at 0 0,#def3fc,transparent 45%),radial-gradient(ellipse at 100% 100%,#edf5dc,transparent 45%)!important}
+body::before,.cyber-bg::before,.cyber-bg::after,.tourism-color-ribbon{display:none!important}
+.innoserve-event{width:min(92vw,980px);margin:56px auto 24px;padding:24px 16px;box-sizing:border-box;background:transparent;border:0;box-shadow:none}
+.health-brand{text-align:center;display:flex;flex-direction:column;align-items:center;gap:18px;width:100%;background:transparent}
+.health-event-title{display:flex;flex-wrap:wrap;justify-content:center;gap:0 .25em;margin:0;font-size:clamp(30px,5.5vw,66px);line-height:1.35;letter-spacing:.035em;font-weight:900;color:#126399}
+.health-event-title>span{white-space:nowrap}.health-event-title .health-happiness{color:#137c66}.health-event-title em{font-style:normal;color:#ce4779}
+.health-event-subtitle{margin:0;color:#446576;font-size:clamp(16px,2.4vw,26px);letter-spacing:.12em;font-weight:500;line-height:1.6}
+.health-brand::after{content:'';width:56px;height:4px;background:#89c9b9;border-radius:8px}
+.text-white,.text-ai-cyan,[class*="text-cyan-"],.text-ai-pink{color:#183f53!important}
+[class*="text-slate-"],[class*="text-white/"]{color:#526d7b!important}
+.tourism-language{background:white!important;border:1px solid #bdd8d0!important;box-shadow:none!important}.lang-btn{color:#183f53!important}.lang-btn.active{background:#137c66!important;color:white!important;border-color:#137c66!important}
+.tourism-home{margin-top:8px!important}.tourism-home>p:first-child{font-size:clamp(22px,3.1vw,34px)!important;letter-spacing:.12em!important;margin-bottom:28px!important;color:#446576!important;animation:none!important;text-shadow:none!important}
+.tourism-home-examples{gap:clamp(12px,4vw,48px)!important;margin-bottom:36px!important;padding:0!important;max-width:900px!important}
+.tourism-example-image,.tourism-home-examples>div:last-child .tourism-example-image{width:clamp(120px,28vw,300px)!important;height:clamp(150px,31vw,320px)!important;background:#fff!important;border:1px solid #dce9e5!important;border-radius:24px!important;box-shadow:0 10px 30px #174e3910!important;padding:12px!important;margin-bottom:16px!important}
+.tourism-home-examples>div:first-child>span,.tourism-home-examples>div:last-child>span{color:#315c69!important;font-size:clamp(14px,2.2vw,24px)!important;letter-spacing:.02em!important;background:none!important;border:0!important;box-shadow:none!important;text-shadow:none!important;transform:none!important;padding:0!important;white-space:nowrap}
+.tourism-home-examples>div:nth-child(2)>span{color:#78aa9a!important;font-size:clamp(24px,5vw,48px)!important;filter:none!important;text-shadow:none!important}
+.btn-cyan,.primary,.glow-button,[class*="bg-cyan-"]{background:#137c66!important;color:#fff!important;border:0!important;box-shadow:0 6px 20px #137c6618!important;animation:none!important}
+.btn-cyan span,.primary span,.glow-button span{color:#fff!important}.btn-cyan:hover:not(:disabled),.primary:hover:not(:disabled){background:#0f6956!important}
+.btn-cyan:disabled,.primary:disabled{opacity:.45}.btn-red,.secondary{background:#fff!important;color:#315c69!important;border:1px solid #bdd8d0!important}
+.tourism-home>.btn-cyan{font-size:clamp(24px,3.5vw,38px)!important;padding:22px 72px!important;border-radius:22px!important;min-height:76px}
+.glass,.glass-card,.choice,.choice-card,.kiosk-result-panel,[class*="bg-slate-900"],[class*="bg-[#0f172a]"]{background:#fff!important;color:#183f53!important;border-color:#dce9e5!important;box-shadow:0 10px 30px #174e3908!important}
+.choice-card.selected,.choice.selected{border-color:#137c66!important;box-shadow:0 0 0 3px #b8e0d3!important;background:#f3fbf7!important}
+.camera-container{border-color:#9acdbf!important;box-shadow:none!important}.camera-container .text-white{color:#fff!important}
+.tourism-photo-notice{color:#526d7b!important}.tourism-privacy-content{background:#fff!important;color:#183f53!important}
+.tourism-wait{background:#fff!important;border:1px solid #dce9e5!important;border-radius:28px!important;padding:26px!important;box-shadow:none!important;color:#183f53!important}
+.tourism-wait-title,.tourism-percent,.kiosk-loading>div.text-center>p{color:#126399!important;text-shadow:none!important;filter:none!important}
+.tourism-track{background:#e4efea!important;height:18px!important;border:0!important}.tourism-fill{background:#137c66!important}.tourism-progress-heading{display:flex;justify-content:flex-end}.tourism-progress-label,.tourism-milestones,.tourism-status,.tourism-progress-note{display:none}.tourism-wait[data-phase=failed] .tourism-status{display:block;color:#b33556}
+.health-loading-art{position:relative;display:grid;place-items:center;width:180px;height:180px;margin:10px auto 28px;background:#f4faf7;border-radius:50%}.health-loading-heart{font:90px/1 sans-serif;color:#d96386;animation:health-breathe 2.2s ease-in-out infinite}.health-loading-ring{position:absolute;inset:0;border:3px solid #deeee7;border-top-color:#137c66;border-radius:50%;animation:health-turn 4s linear infinite}
+@keyframes health-breathe{50%{transform:scale(1.08)}}@keyframes health-turn{to{transform:rotate(360deg)}}
+.health-tote{position:relative;width:80%;height:92%;margin:4% auto;display:flex;align-items:flex-end;justify-content:center}.health-tote::before{content:'';position:absolute;top:0;width:44%;height:48%;border:9px solid #d7c7a4;border-bottom:0;border-radius:45% 45% 0 0;box-shadow:inset 0 0 0 1px #c5b793;box-sizing:border-box}.health-tote-body{position:relative;width:100%;height:77%;display:flex;align-items:center;justify-content:center;background:#f3e9d3;border:1px solid #cfbf9a;border-radius:4px 4px 13px 13px;box-shadow:4px 6px 9px #846b4218}.health-tote-body img{width:65%;height:65%;object-fit:contain;mix-blend-mode:multiply}
+.screenshot-note{color:#137c66!important}.page-header h1,.page-header p{color:#183f53}.page-header>.health-brand{padding:0;border:0;margin-bottom:28px}.page .health-event-title{font-size:clamp(28px,7vw,38px)}.page .health-event-subtitle{font-size:16px;letter-spacing:.04em}.portrait-card{border:1px solid #c7ddd5!important;color:#183f53!important}.header-rule{background:#8bc5b3!important}#download-btn{background:#137c66!important;color:#fff!important}#download-btn:disabled{opacity:.45}
+@media(max-width:600px){.innoserve-event{margin:56px auto 18px;padding:14px 0}.health-brand{gap:12px}.health-event-title{flex-direction:column;font-size:34px;gap:2px}.health-event-subtitle{letter-spacing:.04em}.tourism-home-examples{margin-bottom:28px!important}.tourism-home>.btn-cyan{padding:20px 54px!important}.tourism-wait{padding:20px!important}.health-loading-art{width:140px;height:140px}.health-loading-heart{font-size:72px}}
+@media(prefers-reduced-motion:reduce){.health-loading-heart,.health-loading-ring{animation:none}}

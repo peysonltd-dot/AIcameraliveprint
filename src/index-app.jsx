@@ -51,7 +51,7 @@
                     "啟動視覺網路模組",
                     "正在萃取臉部幾何特徵",
                     "演算極簡線條結構",
-                    "套用 AI 大賞專屬模型",
+                    "正在繪製您的專屬角色",
                     "即將生成雙重對照風格"
                 ],
                 loadingSubTexts: [
@@ -329,7 +329,7 @@
 
                     {/* Header - 臺灣觀光品牌識別與多國語言切換 */}
                     <div className="text-center z-20 flex flex-col items-center flex-shrink-0 w-full pt-1 relative">
-                        <div className="innoserve-event"><div className="event-brand unlock-brand"><img className="unlock-title" src="assets/unlock-ai/title.jpg" alt="解鎖AI實踐力 育見AI新世代" /><img className="unlock-subtitle" src="assets/unlock-ai/subtitle.jpg" alt="2026 Artificial Intelligence (AI) Teaching Practice Project" /></div></div>
+                        <div className="innoserve-event"><div className="event-brand health-brand"><h1 className="health-event-title"><span>腸保健康</span><span className="health-happiness"><em>「袋」</em>走幸福</span></h1><p className="health-event-subtitle">大腸癌篩檢衛教宣導活動</p></div></div>
 
                         {/* 🌐 多國語言切換 (切換繁中 / 日本語 / English) */}
                         <div className="tourism-language absolute right-0 top-0 flex items-center gap-1.5 bg-stone-950/80 p-1 rounded-full border border-orange-400/30 shadow-lg backdrop-blur-md">
@@ -351,7 +351,7 @@
                                     <div className="flex flex-col items-center">
                                         <div className="tourism-example-image w-36 h-36 sm:w-56 sm:h-56 rounded-[2rem] overflow-hidden border-2 border-ai-cyan shadow-[0_0_25px_rgba(255,107,33,0.2)] mb-4 bg-[#0f172a]/50 p-2">
                                             <img
-                                                src="assets/unlock-ai/example-834.webp"
+                                                src="assets/health/portrait-example.png"
                                                 className="w-full h-full object-contain"
                                                 alt="Your AI Character"
                                             />
@@ -365,11 +365,9 @@
 
                                     <div className="flex flex-col items-center">
                                         <div className="tourism-example-image w-36 h-36 sm:w-56 sm:h-56 rounded-[2rem] overflow-hidden border-2 border-white shadow-[0_0_25px_rgba(255,255,255,0.2)] mb-4 bg-[#0f172a]/50 p-2">
-                                            <img
-                                                src="assets/unlock-ai/tote-834.webp"
-                                                className="w-full h-full object-contain"
-                                                alt="Live Bag Printing"
-                                            />
+                                            <div className="health-tote" role="img" aria-label="直式帆布袋印製示意">
+                                                <div className="health-tote-body"><img src="assets/health/portrait-example.png" alt="" /></div>
+                                            </div>
                                         </div>
                                         <span className="text-white font-black tracking-wider text-sm sm:text-xl drop-shadow-md">{t.bagLabel}</span>
                                     </div>
