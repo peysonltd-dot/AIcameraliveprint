@@ -1,7 +1,15 @@
 (function (root) {
     'use strict';
 
-    const SPEC = Object.freeze({width:2278,height:3189,widthMm:192.86,heightMm:270,dpi:300,frameUrl:'assets/unlock-ai/frame.png'});
+    const SPEC = Object.freeze({
+        width: 2362,
+        height: 2929,
+        characterSize: 1772,
+        dpi: 300,
+        widthMm: 200,
+        heightMm: 248,
+        frameUrl: 'assets/tourism-print-frame.png?v=print8'
+    });
 
     function loadImageFromBlob(blob, label = '圖片') {
         return new Promise((resolve, reject) => {
@@ -24,10 +32,10 @@
         });
     }
 
-    async function fetchImage(url, label = '圖片', signal) {
+    async function fetchImage(url, label = '圖片', signal, cache = 'no-store') {
         let blob;
         {
-            const response = await fetch(url, { cache: url === SPEC.frameUrl ? 'default' : 'no-store', signal });
+            const response = await fetch(url, { cache, signal });
             if (!response.ok) throw new Error(`${label}下載失敗（${response.status}）`);
             blob = await response.blob();
             if (!blob.size) throw new Error(`${label}內容為空，請重試`);
@@ -122,70 +130,6 @@
         return canvas;
     }
 
-    // Measure visible artwork, not the source canvas or isolated JPEG specks.
-    // A small analysis canvas keeps this work bounded even for high-resolution downloads.
-    function getPortraitBounds(character) {
-        const analysis = document.createElement('canvas');
-        const ratio = Math.min(1, 640 / Math.max(character.width, character.height));
-        analysis.width = Math.max(1, Math.round(character.width * ratio));
-        analysis.height = Math.max(1, Math.round(character.height * ratio));
-        const w = analysis.width, h = analysis.height;
-        const ctx = analysis.getContext('2d', { willReadFrequently: true });
-        ctx.drawImage(character, 0, 0, w, h);
-        const pixels = ctx.getImageData(0, 0, w, h).data;
-        const seen = new Uint8Array(w * h);
-        const queue = new Int32Array(w * h);
-        const components = [];
-        let largest = 0;
-        for (let start = 0; start < w * h; start++) {
-            if (seen[start] || pixels[start * 4 + 3] <= 20) continue;
-            let head = 0, tail = 1, left = w, right = -1, top = h, bottom = -1;
-            queue[0] = start;
-            seen[start] = 1;
-            while (head < tail) {
-                const index = queue[head++], x = index % w, y = Math.floor(index / w);
-                left = Math.min(left, x); right = Math.max(right, x);
-                top = Math.min(top, y); bottom = Math.max(bottom, y);
-                for (let ny = Math.max(0, y - 1); ny <= Math.min(h - 1, y + 1); ny++) {
-                    for (let nx = Math.max(0, x - 1); nx <= Math.min(w - 1, x + 1); nx++) {
-                        const next = ny * w + nx;
-                        if (!seen[next] && pixels[next * 4 + 3] > 20) {
-                            seen[next] = 1;
-                            queue[tail++] = next;
-                        }
-                    }
-                }
-            }
-            components.push({ left, right, top, bottom, size: tail });
-            largest = Math.max(largest, tail);
-        }
-        analysis.width = analysis.height = 0;
-        if (!largest) throw new Error('未找到可合成的人物');
-        const threshold = Math.max(8, largest * 0.002);
-        let left = w, right = -1, top = h, bottom = -1;
-        for (const part of components) {
-            if (part.size < threshold && part.size !== largest) continue;
-            left = Math.min(left, part.left); right = Math.max(right, part.right);
-            top = Math.min(top, part.top); bottom = Math.max(bottom, part.bottom);
-        }
-        // One analysis pixel of padding retains the anti-aliased silhouette.
-        const x = Math.max(0, left - 1) * character.width / w;
-        const y = Math.max(0, top - 1) * character.height / h;
-        return {
-            x, y,
-            width: Math.min(w, right + 2) * character.width / w - x,
-            height: Math.min(h, bottom + 2) * character.height / h - y
-        };
-    }
-
-    function getPortraitPlacement(bounds) {
-        // Common height and baseline: midpoint between the two approved size examples.
-        // Only unusually wide poses need shrinking to stay inside the printable frame.
-        const scale = Math.min(SPEC.height * 0.53 / bounds.height, SPEC.width * 0.72 / bounds.width);
-        const width = bounds.width * scale, height = bounds.height * scale;
-        return { x: SPEC.width * 0.47 - width / 2, y: SPEC.height * 0.855 - height, width, height };
-    }
-
     function crc32(bytes) {
         let crc = 0xffffffff;
         for (const byte of bytes) {
@@ -261,19 +205,21 @@
         notify('取得原圖與邊框…');
         const [characterImage, frameImage] = await Promise.all([
             fetchImage(imageUrl, '角色原圖', options.signal),
-            fetchImage(SPEC.frameUrl, '合成邊框', options.signal)
+            fetchImage(SPEC.frameUrl, '合成邊框', options.signal, 'force-cache')
         ]);
-        notify('排版與合成中…');
+        notify('去背與合成中…');
         await new Promise(resolve => setTimeout(resolve, 0));
-        const character=removeConnectedWhiteBackground(characterImage);
-        const bounds = getPortraitBounds(character);
-        const placement = getPortraitPlacement(bounds);
-        const composite=document.createElement('canvas');
-        composite.width=SPEC.width;composite.height=SPEC.height;
-        const ctx=composite.getContext('2d');ctx.imageSmoothingQuality='high';
-        ctx.drawImage(character, bounds.x, bounds.y, bounds.width, bounds.height,
-            placement.x, placement.y, placement.width, placement.height);
-        ctx.drawImage(frameImage,0,0,SPEC.width,SPEC.height);
+        const character = removeConnectedWhiteBackground(characterImage);
+        const composite = document.createElement('canvas');
+        composite.width = SPEC.width;
+        composite.height = SPEC.height;
+        const compositeCtx = composite.getContext('2d');
+        compositeCtx.imageSmoothingEnabled = true;
+        compositeCtx.imageSmoothingQuality = 'high';
+        const characterX = Math.round((SPEC.width - SPEC.characterSize) / 2);
+        const characterY = Math.round((SPEC.height - SPEC.characterSize) / 2);
+        compositeCtx.drawImage(character, characterX, characterY, SPEC.characterSize, SPEC.characterSize);
+        compositeCtx.drawImage(frameImage, 0, 0, SPEC.width, SPEC.height);
 
         notify('輸出高清 PNG…');
         await new Promise(resolve => setTimeout(resolve, 0));
@@ -285,10 +231,7 @@
         }
     }
 
-    root.PrintComposer = { SPEC, compose, removeConnectedWhiteBackground, getPortraitBounds, getPortraitPlacement, addPngResolution };
+    root.PrintComposer = { SPEC, compose, removeConnectedWhiteBackground, addPngResolution };
 })(typeof window !== 'undefined' ? window : globalThis);
-
-
-
 
 

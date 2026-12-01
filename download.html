@@ -1,124 +1,137 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="color-scheme" content="light">
-  <meta name="robots" content="noindex,nofollow">
-  <meta name="peyson-version" content="innoserve-download-v2">
-  <title>角色圖片下載 | AI 人像體驗</title>
-  <style>
-    :root { color-scheme:light; --ink:#243c35; --muted:#63736e; --green:#26705b; --line:#dce6e1; }
-    * { box-sizing:border-box; }
-    body { margin:0; background:#fff; color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","Noto Sans JP","Microsoft JhengHei",sans-serif; line-height:1.6; }
-    .page { width:min(100%,480px); min-height:100vh; min-height:100dvh; margin:0 auto; padding:32px 20px 24px; padding-bottom:max(24px,env(safe-area-inset-bottom)); }
-    .page-header { text-align:center; margin:0 0 24px; }
-    .experience-title { margin:0; font-size:clamp(21px,5.5vw,27px); font-weight:750; letter-spacing:.12em; }
-    .experience-en { display:block; margin-top:5px; color:var(--muted); font-size:10px; letter-spacing:.17em; }
-    .header-rule { width:32px; height:3px; border-radius:4px; background:#b4cec1; margin:20px auto 16px; }
-    h1 { margin:0; font-size:clamp(20px,5.5vw,25px); font-weight:700; letter-spacing:.06em; }
-    .subtitle { margin:4px 0 0; font-size:12px; color:var(--muted); }
-    .portrait-card { padding:24px clamp(16px,5vw,28px); border:1px solid var(--line); border-radius:24px; background:#fff; text-align:center; box-shadow:0 10px 32px #243c3507; }
-    .number-label { display:block; color:var(--muted); font-size:10px; letter-spacing:.18em; }
-    .number { display:block; color:var(--green); font-size:clamp(34px,10vw,44px); font-weight:750; font-variant-numeric:tabular-nums; line-height:1.25; margin:3px 0 20px; }
-    .portrait-stage { position:relative; width:100%; aspect-ratio:1; border:1px solid #e8eeeb; border-radius:18px; overflow:hidden; background:#fafcfb; display:flex; align-items:center; justify-content:center; }
-    #portrait-img { display:block; width:100%; height:100%; object-fit:contain; }
-    #loading-spinner { position:absolute; inset:0; padding:16px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; font-size:13px; color:var(--muted); }
-    #spinner-text-en { font-size:11px; }
-    .save-guide { margin:22px 0 18px; }
-    #guide-text-1 { font-weight:650; font-size:15px; margin:0 0 6px; color:var(--green); }
-    #guide-text-2 { font-size:12px; margin:0; color:var(--muted); overflow-wrap:anywhere; }
-    .device-note { color:#7e8b85; font-size:10px; margin:7px 0 0; }
-    #download-btn { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; width:100%; min-height:66px; padding:13px 16px; border:0; border-radius:15px; background:var(--green); color:white; font:inherit; font-size:18px; font-weight:700; cursor:pointer; touch-action:manipulation; }
-    #download-btn:not(:disabled):hover { background:#1c5b48; }
-    #download-btn:not(:disabled):active { transform:translateY(1px); }
-    #download-btn:focus-visible { outline:3px solid #81b3a1; outline-offset:4px; }
-    #download-btn:disabled { background:#e4ebe7; color:#84938c; cursor:not-allowed; }
-    .button-en { font-size:10px; font-weight:500; letter-spacing:.15em; opacity:.85; }
-    .page-footer { text-align:center; margin-top:30px; }
-    .medical-partners { display:grid; grid-template-columns:1.55fr 1fr 1fr; gap:18px; align-items:center; width:100%; padding:18px 0 22px; border-bottom:1px solid #edf1ee; }
-    .medical-partners img { display:block; width:100%; height:clamp(50px,15vw,70px); object-fit:contain; }
-    .credit { margin:18px 0 4px; color:var(--muted); font-size:11px; letter-spacing:.1em; }
-    .copyright { margin:0; color:#8a968f; font-size:9px; letter-spacing:.06em; }
-    .hidden,[hidden] { display:none !important; }
-    .fa-solid { display:inline-block; font-style:normal; }
-    .fa-download::before { content:"↓"; margin-right:7px; font-size:1.1em; }
-    .fa-hand-pointer::before { content:"☝"; margin-right:5px; }
-    .fa-triangle-exclamation::before { content:"!"; display:inline-grid; place-items:center; border:1px solid currentColor; border-radius:50%; width:28px; height:28px; font-weight:700; }
-    .fa-spinner { width:28px; height:28px; border:3px solid #dce6e1; border-top-color:var(--green); border-radius:50%; margin-bottom:5px; animation:spin 1s linear infinite; }
-    .text-rose-400,.text-rose-500 { color:#9a4848; }
-    @keyframes spin { to { transform:rotate(360deg); } }
-    @media(prefers-reduced-motion:reduce) { .fa-spinner { animation:none; } }
-    @media(max-width:350px) { .page { padding:24px 14px; }.medical-partners { gap:12px; } }
-  
-/* Updated event artwork, kept at the supplied aspect ratios. */
-.event-brand{display:flex;flex-direction:row;align-items:center;gap:clamp(8px,2vw,20px);width:100%;background:#fff}
-.event-brand img.event-brand-logo{display:block;flex:0 0 20%;width:20%;max-width:180px;height:auto;margin:0;object-fit:contain}
-.event-brand .event-brand-title{flex:1 1 0;min-width:0;width:auto;padding:0;background:#fff;box-sizing:border-box;border-radius:4px}
-.event-brand .event-brand-title img{display:block;width:100%;height:auto;margin:0;object-fit:contain}
-.screenshot-note{color:#f5da69!important;white-space:nowrap}
-@media(max-width:600px){.event-brand{gap:8px}.event-brand .event-brand-title{padding:0}.event-brand img.event-brand-logo{width:20%}}
+    <script src="config.js?v=20261201-tourism"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Save Your AI Character | 角色圖片下載</title>
+    <link rel="stylesheet" href="assets/build/ui.css?v=20261201-tourism">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Noto+Sans+JP:wght@400;700;900&family=Noto+Sans+TC:wght@300;500;900&display=swap" rel="stylesheet">
 
-.page-header>.event-brand{padding:18px;border:2px solid #f5da69;border-radius:18px;margin-bottom:24px;box-sizing:border-box}
-
-.event-brand.unlock-brand{display:flex;flex-direction:column;gap:0;width:100%;background:#fff}
-.event-brand.unlock-brand img{display:block;width:100%;max-width:none;height:auto;flex:none;object-fit:contain}
-</style>
-<style>
-body{background:#133139;color:#fff}.event-logo{width:100%;height:auto;border-radius:12px;margin:0 0 24px}.page-header h1,.page-header p{color:#fff}.header-rule{background:#f5da69}.portrait-card{color:#17363e;border:2px solid #f5da69}#download-btn{background:#f5da69;color:#17363e}#download-btn:not(:disabled):hover{background:#ffe998}.medical-partners{grid-template-columns:repeat(3,minmax(0,1fr));background:#fff;border-radius:12px;padding:16px 12px;gap:12px;box-sizing:border-box}.medical-partners img{height:60px;width:100%;object-fit:contain}
-
-.event-brand.unlock-brand{display:flex;flex-direction:column;gap:0;width:100%;background:#fff}
-.event-brand.unlock-brand img{display:block;width:100%;max-width:none;height:auto;flex:none;object-fit:contain}
-</style><link rel="stylesheet" href="health-theme.css?v=20261130-1">
+    <style>
+        :root {
+            --ai-cyan: #ff6b21;
+            --ai-pink: #ffc400;
+            --ai-dark: #020617;
+        }
+        body {
+            font-family: 'Noto Sans TC', 'Noto Sans JP', sans-serif;
+            background-color: var(--ai-dark);
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+        /* 🌟 向上偏移 45px 完美裁切移除背景圖頂部的黑色邊條 */
+        .cyber-bg {
+            background-image: url('https://img.shoplineapp.com/media/image_clips/6a42074e98a89e001272a13a/original.png?1782712141=&owner_id=66221c5c384dbb002ec45c18');
+            background-size: cover;
+            background-position: center -45px;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .glass-card {
+            background: rgba(15, 23, 42, 0.75);
+            border: 1.5px solid rgba(255, 107, 33, 0.2);
+            backdrop-filter: blur(12px);
+            box-shadow: 0 0 40px rgba(255, 107, 33, 0.15);
+        }
+        .glow-button {
+            background: linear-gradient(90deg, var(--ai-cyan), #ff9b55);
+            color: #020617;
+            box-shadow: 0 0 25px rgba(255, 107, 33, 0.4);
+            transition: all 0.3s ease;
+        }
+        .glow-button:active {
+            transform: scale(0.96);
+            box-shadow: 0 0 35px var(--ai-cyan);
+        }
+        .shimmer-pulse {
+            animation: pulse-glow 2.5s ease-in-out infinite;
+        }
+        @keyframes pulse-glow {
+            0%, 100% { border-color: rgba(255, 107, 33, 0.2); box-shadow: 0 0 20px rgba(255, 107, 33, 0.1); }
+            50% { border-color: rgba(255, 107, 33, 0.6); box-shadow: 0 0 35px rgba(255, 107, 33, 0.3); }
+        }
+    </style>
+    <link rel="stylesheet" href="tourism-theme.css?v=20260907-orange11">
 </head>
-<body>
-  <div class="page">
-    <header class="page-header"><div class="event-brand health-brand"><h1 class="health-event-title"><span>腸保健康</span><span class="health-happiness"><em>「袋」</em>走幸福</span></h1><p class="health-event-subtitle">大腸癌篩檢衛教宣導活動</p></div>
-      <p class="experience-title">AI 人像體驗</p>
-      <span class="experience-en">AI PORTRAIT EXPERIENCE</span>
-      <div class="header-rule" aria-hidden="true"></div>
-      <h1 id="header-title">角色圖片下載</h1>
-      <p class="subtitle">Save Your Picture</p>
-    </header>
-    <main>
-      <section class="portrait-card" aria-labelledby="header-title">
-        <span class="number-label">YOUR NUMBER</span>
-        <span id="display-task-id" class="number">#---</span>
-        <div class="portrait-stage">
-          <div id="loading-spinner" role="status" aria-live="polite">
-            <i class="fa-solid fa-spinner" aria-hidden="true"></i>
-            <span id="spinner-text-zh">正在載入您的角色圖片…</span>
-            <span id="spinner-text-en">Loading your picture…</span>
-          </div>
-          <img id="portrait-img" class="hidden" alt="AI Character" />
-        </div>
-        <div class="save-guide">
-          <p id="guide-text-1">長按上方圖片即可儲存</p>
-          <p id="guide-text-2">Touch and hold the picture to save it / 画像を長押しして保存</p>
-          <p class="device-note">iOS (Safari/LINE/WeChat) &amp; Android</p>
-        </div>
-        <button id="download-btn" type="button" disabled>
-          <span id="btn-text-main"><i class="fa-solid fa-download" aria-hidden="true"></i>一鍵下載檔案</span>
-          <span class="button-en">SAVE PICTURE</span>
-        </button>
-      </section>
-    </main>
-    <footer class="page-footer">
-      
-      <p class="credit">PEYSON LIVE PRINT</p>
-      <p class="copyright">2026 ALL RIGHTS RESERVED</p>
-    </footer>
-  </div>
-  <script>
-        const API_BASE_URL = "https://aicameraliveprint-back.onrender.com";
-        let loadAttempts = 0;
+<body class="text-white">
+
+    <div class="cyber-bg w-full px-6 py-6 flex flex-col justify-between">
+
+        <!-- 頂部霓虹光條標題區 -->
+        <header class="text-center w-full flex-shrink-0 mb-4 flex flex-col items-center">
+            <div class="tourism-brand"><img src="assets/taiwan-logo.jpg" alt="Taiwan — Waves of Wonder"></div>
+            <h1 id="header-title" class="text-2xl font-black tracking-widest text-white drop-shadow-[0_0_10px_rgba(255,107,33,0.4)] pt-2">
+                角色圖片下載
+            </h1>
+            <span class="text-slate-300 text-xs font-mono tracking-wider block mt-1">
+                Save Your Picture
+            </span>
+            <div class="h-[2px] w-24 bg-gradient-to-r from-transparent via-[#ff6b21] to-transparent mx-auto mt-2"></div>
+        </header>
+
+        <!-- 核心內容展示區 -->
+        <main class="flex-grow flex flex-col items-center justify-center my-auto w-full max-w-sm mx-auto">
+            <div class="glass-card rounded-[2.5rem] p-6 w-full text-center flex flex-col items-center relative overflow-hidden">
+
+                <div class="mb-5">
+                    <span class="text-[10px] font-mono tracking-widest text-ai-cyan block">YOUR NUMBER</span>
+                    <span id="display-task-id" class="text-4xl font-black font-mono tracking-wider text-white">#---</span>
+                </div>
+
+                <div class="relative w-56 h-56 sm:w-64 sm:h-64 mb-6 rounded-3xl overflow-hidden border-2 shimmer-pulse flex items-center justify-center bg-black/40">
+                    <div id="loading-spinner" class="absolute flex flex-col items-center justify-center text-slate-400 gap-3">
+                        <i class="fa-solid fa-spinner animate-spin text-3xl text-ai-cyan"></i>
+                        <span id="spinner-text-zh" class="text-xs tracking-wider font-bold">正在載入您的角色圖片…</span>
+                        <span id="spinner-text-en" class="text-[10px] font-mono opacity-85">Loading your picture…</span>
+                    </div>
+                    <img id="portrait-img" class="w-full h-full object-cover hidden" alt="AI Character" />
+                </div>
+
+                <div class="mb-4 text-center">
+                    <p id="guide-text-1" class="text-ai-cyan font-black text-sm tracking-widest mb-0.5">
+                        <i class="fa-solid fa-hand-pointer mr-1 animate-bounce"></i> 長按上方圖片即可儲存
+                    </p>
+                    <p id="guide-text-2" class="text-slate-300 font-mono text-xs mb-1">
+                        Touch and hold the picture to save it / 画像を長押しして保存
+                    </p>
+                    <p class="text-[9px] text-slate-400">iOS (Safari/LINE/WeChat) & Android</p>
+                </div>
+
+                <button id="download-btn" disabled class="glow-button w-full py-4 rounded-2xl font-bold tracking-widest text-sm flex flex-col items-center justify-center gap-0.5 opacity-50 cursor-not-allowed">
+                    <span id="btn-text-main"><i class="fa-solid fa-download mr-1.5"></i>一鍵下載檔案</span>
+                    <span class="text-[10px] font-mono opacity-80">SAVE PICTURE</span>
+                </button>
+
+            </div>
+        </main>
+
+        <!-- 底部合作單位 LOGO -->
+        <footer class="text-center w-full flex-shrink-0 pt-4 flex flex-col items-center gap-3">
+            <div class="flex items-center justify-center gap-3 bg-white/95 px-4 py-1.5 rounded-2xl shadow-[0_0_20px_rgba(255,255,255,0.3)] backdrop-blur-md">
+                <span class="text-stone-800 text-sm">PEYSON LIVE PRINT</span>
+            </div>
+            <p class="text-[8px] font-mono text-ai-cyan">2026 ALL RIGHTS RESERVED</p>
+        </footer>
+
+    </div>
+
+    <script>
+        const API_BASE_URL = window.PEYSON_API_BASE;
 
         const urlParams = new URLSearchParams(window.location.search);
         const taskId = urlParams.get('taskId');
+        const taskToken = urlParams.get('token') || '';
         const langParam = urlParams.get('lang');
 
         // 自動檢測手機語系是否為日文
-        const isJapanese = false;
+        const isJapanese = langParam ? langParam === 'jp' : navigator.language.startsWith('ja');
         const isEnglish = langParam ? langParam === 'en' : navigator.language.startsWith('en');
         if (isEnglish) {
             document.documentElement.lang = 'en';
@@ -145,7 +158,7 @@ body{background:#133139;color:#fff}.event-logo{width:100%;height:auto;border-rad
         const spinner = document.getElementById('loading-spinner');
         const downloadBtn = document.getElementById('download-btn');
 
-        if (taskId && /^\d{1,12}$/.test(taskId)) {
+        if (taskId) {
             displayIdEl.innerText = `#${taskId}`;
             fetchPortraitData();
         } else {
@@ -159,16 +172,14 @@ body{background:#133139;color:#fff}.event-logo{width:100%;height:auto;border-rad
 
         async function fetchPortraitData() {
             try {
-                loadAttempts += 1;
-                const res = await fetch(`${API_BASE_URL}/api/status/${encodeURIComponent(taskId)}`, {cache: "no-store"});
-                if (!res.ok) throw new Error("HTTP " + res.status);
+                const res = await fetch(`${API_BASE_URL}/api/status/${encodeURIComponent(taskId)}`, {headers:{'X-Task-Token':taskToken},cache:'no-store'});
                 const data = await res.json();
 
                 if (data.success && data.chosenDesign) {
-                    const finalImage = data.chosenDesign === 'A' ? data.resultImageA : data.resultImageB;
+                    const finalImage = `${API_BASE_URL}/api/image/${encodeURIComponent(taskId)}/${data.chosenDesign}`;
 
                     if (finalImage) {
-                        portraitImg.src = `${API_BASE_URL}/api/image/${encodeURIComponent(taskId)}/${data.chosenDesign}`;
+                        portraitImg.src = `${API_BASE_URL}/api/preview/${encodeURIComponent(taskId)}/${data.chosenDesign}`;
                         portraitImg.classList.remove('hidden');
                         spinner.classList.add('hidden');
 
@@ -177,14 +188,13 @@ body{background:#133139;color:#fff}.event-logo{width:100%;height:auto;border-rad
 
                         downloadBtn.addEventListener('click', async () => {
                             try {
-                                const response = await fetch(`${API_BASE_URL}/api/image/${encodeURIComponent(taskId)}/${data.chosenDesign}`);
-                                if (!response.ok) throw new Error('圖片下載失敗');
+                                const response = await fetch(finalImage);
                                 const blob = await response.blob();
                                 const blobUrl = window.URL.createObjectURL(blob);
                                 const a = document.createElement('a');
                                 a.style.display = 'none';
                                 a.href = blobUrl;
-                                a.download = `Portrait_${taskId}.${blob.type === 'image/png' ? 'png' : blob.type === 'image/webp' ? 'webp' : 'jpg'}`;
+                                a.download = `Portrait_${taskId}.jpg`;
                                 document.body.appendChild(a);
                                 a.click();
                                 window.URL.revokeObjectURL(blobUrl);
@@ -201,14 +211,10 @@ body{background:#133139;color:#fff}.event-logo{width:100%;height:auto;border-rad
                 }
             } catch (err) {
                 console.error("下載頁讀取失敗，3秒後自動重新嘗試...", err);
-                if (loadAttempts < 3) { setTimeout(fetchPortraitData, 3000); }
-                else {
-                    spinner.textContent = isEnglish ? 'Unable to load. Please reload or ask our staff.' : isJapanese ? '読み込めません。再読み込みするかスタッフにお尋ねください。' : '暫時無法載入，請重新整理或洽現場人員。';
-                }
+                setTimeout(fetchPortraitData, 3000);
             }
         }
     </script>
 </body>
 </html>
-
 

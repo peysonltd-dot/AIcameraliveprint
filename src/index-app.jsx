@@ -1,13 +1,6 @@
 
         const { useState, useEffect, useRef } = React;
-        const API_BASE_URL = "https://aicameraliveprint-back.onrender.com";
-
-        function PortraitPreview({original, taskId, design, ...props}) {
-            const [failed, setFailed] = useState(false);
-            useEffect(() => setFailed(false), [original, taskId, design]);
-            const preview = `${API_BASE_URL}/api/preview/${encodeURIComponent(taskId)}/${design}`;
-            return <img {...props} src={failed ? original : preview} onError={() => setFailed(true)} />;
-        }
+        const API_BASE_URL = window.PEYSON_API_BASE;
 
         function WaitingPortrait({lang, progress}) {
             const host = useRef(null);
@@ -51,7 +44,7 @@
                     "啟動視覺網路模組",
                     "正在萃取臉部幾何特徵",
                     "演算極簡線條結構",
-                    "正在繪製您的專屬角色",
+                    "套用 AI 大賞專屬模型",
                     "即將生成雙重對照風格"
                 ],
                 loadingSubTexts: [
@@ -144,6 +137,7 @@
             const [step, setStep] = useState('home');
             const [lang, setLang] = useState('zh'); // 🌟 預設語言改為繁體中文 'zh'
             const [taskId, setTaskId] = useState(null);
+            const [taskToken, setTaskToken] = useState(null);
             const [imgA, setImgA] = useState(null);
             const [imgB, setImgB] = useState(null);
             const [selectedChoice, setSelectedChoice] = useState(null);
@@ -161,7 +155,8 @@
             const captureTimerRef = useRef(null);
             const cameraAttemptRef = useRef(0);
             const [isSubmitting, setIsSubmitting] = useState(false);
-            const submittingRef = useRef(false);
+            const [ticketNeedsCheck, setTicketNeedsCheck] = useState(false);
+            const submitLock = useRef(false);
             const [stream, setStream] = useState(null);
             const [returnCountdown, setReturnCountdown] = useState(20);
 
@@ -217,7 +212,7 @@
                 if (stream) stream.getTracks().forEach(t => t.stop());
                 setStream(null);
                 setStep('loading');
-                setTaskId(null);
+                setTaskId(null); setTaskToken(null);
                 setProgress({phase:'uploading', percent:0});
                 setSelectedChoice(null);
                 const request = new AbortController();
@@ -232,6 +227,7 @@
                     const data = await res.json();
                     if (!res.ok || !data.success || !data.taskId) throw new Error('Upload not confirmed');
                     if (requestRef.current !== request) return;
+                    setTaskToken(data.taskToken);
                     setTaskId(data.taskId);
                     setProgress({phase:'pending', percent:25});
                 } catch (err) {
@@ -243,32 +239,37 @@
             };
 
             const finalizeChoice = async () => {
-                if (!selectedChoice || submittingRef.current) return;
-                submittingRef.current = true;
+                if (!selectedChoice || submitLock.current) return;
+                submitLock.current = true;
+                setTicketNeedsCheck(false);
                 setIsSubmitting(true);
-                const controller = new AbortController();
-                const timeout = setTimeout(() => controller.abort(), 20000);
+
                 try {
                     const response = await fetch(API_BASE_URL + "/api/choice/" + taskId, {
-                        method: 'POST', signal: controller.signal,
-                        headers: { 'Content-Type': 'application/json' },
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'X-Task-Token': taskToken },
                         body: JSON.stringify({ choice: selectedChoice })
                     });
                     const data = await response.json();
-                    if (!response.ok || !data.success) throw new Error(data.error || 'Choice not confirmed');
-                    if (data.chosenDesign) setSelectedChoice(data.chosenDesign);
-                    setReturnCountdown(20);
-                    setStep('completed');
+                    if (!response.ok || !data.success) throw new Error(data.error || '送出失敗');
+                    setTicketNeedsCheck(data.ticketNeedsCheck === true);
                 } catch(e) {
-                    alert(lang === 'en' ? 'Your selection was not confirmed. Please try again or ask our staff.' : '尚未確認送出成功，請再按一次確定，或洽現場人員。');
-                } finally {
-                    clearTimeout(timeout);
-                    submittingRef.current = false;
+                    console.error("回傳選擇失敗", e);
+                    alert(lang === "zh" ? "尚未送出成功，請重試：" + e.message : "Submission failed. Please try again.");
                     setIsSubmitting(false);
+                    submitLock.current = false;
+                    return;
                 }
+
+                setIsSubmitting(false);
+                setReturnCountdown(20);
+                setStep('completed');
             };
 
             const handleCancelAndGoHome = () => {
+                if (submitLock.current && isSubmitting) return;
+                submitLock.current = false;
+                setTicketNeedsCheck(false);
                 cameraAttemptRef.current++;
                 if (monitorRef.current) monitorRef.current.stop();
                 if (requestRef.current) { requestRef.current.abort(); requestRef.current = null; }
@@ -277,14 +278,14 @@
                 setCountdown(0);
                 if (stream) stream.getTracks().forEach(t => t.stop());
                 setStream(null);
-                setTaskId(null);
+                setTaskId(null); setTaskToken(null);
                 setCameraError(false);
                 setStep('home');
             };
 
             useEffect(() => {
                 if (step === 'completed' && taskId && qrCanvasRef.current) {
-                    const downloadUrl = `https://aicameraliveprint-back.onrender.com/download.html?taskId=${encodeURIComponent(taskId)}&lang=${encodeURIComponent(lang)}`;
+                    const downloadUrl = `${location.origin}/download.html?taskId=${encodeURIComponent(taskId)}&token=${encodeURIComponent(taskToken)}&lang=${encodeURIComponent(lang)}`;
 
                     new QRious({
                         element: qrCanvasRef.current,
@@ -295,7 +296,7 @@
                         level: 'H'
                     });
                 }
-            }, [step, taskId, lang]);
+            }, [step, taskId, taskToken, lang]);
 
             useEffect(() => {
                 let returnTimer;
@@ -312,28 +313,34 @@
             useEffect(() => {
                 if (step !== 'loading' || !taskId) return;
                 const monitor = TourismProgress.monitor({
-                    apiBase:API_BASE_URL, taskId,
+                    apiBase:API_BASE_URL, taskId, taskToken,
                     onProgress:setProgress,
                     onFailure:() => {},
                     onReady:data => {
-                        setImgA(data.resultImageA); setImgB(data.resultImageB);
+                        setImgA(`${API_BASE_URL}/api/preview/${taskId}/A`); setImgB(`${API_BASE_URL}/api/preview/${taskId}/B`);
                         setStep('choice');
                     }
                 });
                 monitorRef.current = monitor;
                 return () => monitor.stop();
-            }, [step, taskId]);
+            }, [step, taskId, taskToken]);
 
             return (
                 <div className="flex flex-col items-center justify-between min-h-[100dvh] w-full pt-3 pb-8 px-6">
 
                     {/* Header - 臺灣觀光品牌識別與多國語言切換 */}
                     <div className="text-center z-20 flex flex-col items-center flex-shrink-0 w-full pt-1 relative">
-                        <div className="innoserve-event"><div className="event-brand health-brand"><p className="health-event-eyebrow">臺南愛(AI)腸篩-</p><h1 className="health-event-title health-title-art"><img src="assets/health/event-title.webp" width="1000" height="444" alt="腸保健康「袋」走幸福" fetchPriority="high" /></h1></div></div>
+                        <div className="tourism-event-lockup" aria-label="2026 觀光產業數位博覽會 — Taiwan Tour Tech Wonderland">
+                            <div className="tourism-event-title">2026 觀光產業數位博覽會</div>
+                            <div style={{fontSize:"clamp(14px, 2vw, 22px)",fontWeight:700,lineHeight:1.4}}>12/1–12/2，圓山大飯店</div>
+                            <div className="tourism-event-name-en">TAIWAN TOUR TECH WONDERLAND</div>
+                        </div>
+                        <div className="tourism-color-ribbon" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
 
                         {/* 🌐 多國語言切換 (切換繁中 / 日本語 / English) */}
                         <div className="tourism-language absolute right-0 top-0 flex items-center gap-1.5 bg-stone-950/80 p-1 rounded-full border border-orange-400/30 shadow-lg backdrop-blur-md">
                             <button onClick={() => setLang('zh')} className={`lang-btn ${lang === 'zh' ? 'active' : ''}`}>繁中</button>
+                            <button onClick={() => setLang('jp')} className={`lang-btn ${lang === 'jp' ? 'active' : ''}`}>日本語</button>
                             <button onClick={() => setLang('en')} className={`lang-btn ${lang === 'en' ? 'active' : ''}`}>EN</button>
                         </div>
                     </div>
@@ -351,7 +358,7 @@
                                     <div className="flex flex-col items-center">
                                         <div className="tourism-example-image w-36 h-36 sm:w-56 sm:h-56 rounded-[2rem] overflow-hidden border-2 border-ai-cyan shadow-[0_0_25px_rgba(255,107,33,0.2)] mb-4 bg-[#0f172a]/50 p-2">
                                             <img
-                                                src="assets/health/portrait-example.png"
+                                                src="https://img.shoplineapp.com/media/image_clips/6a1ef28ef1bda7070f35eecc/original.png?1780413070=&owner_id=66221c5c384dbb002ec45c18"
                                                 className="w-full h-full object-contain"
                                                 alt="Your AI Character"
                                             />
@@ -365,7 +372,11 @@
 
                                     <div className="flex flex-col items-center">
                                         <div className="tourism-example-image w-36 h-36 sm:w-56 sm:h-56 rounded-[2rem] overflow-hidden border-2 border-white shadow-[0_0_25px_rgba(255,255,255,0.2)] mb-4 bg-[#0f172a]/50 p-2">
-                                            <img src="assets/health/tote-realistic.webp" width="720" height="720" className="w-full h-full object-contain" alt="直式棉質帆布袋人物印製示意" decoding="async" />
+                                            <img
+                                                src="https://img.shoplineapp.com/media/image_clips/6a1ef3c33ce472c30e346dac/original.png?1780413379=&owner_id=66221c5c384dbb002ec45c18"
+                                                className="w-full h-full object-contain"
+                                                alt="Live Bag Printing"
+                                            />
                                         </div>
                                         <span className="text-white font-black tracking-wider text-sm sm:text-xl drop-shadow-md">{t.bagLabel}</span>
                                     </div>
@@ -374,11 +385,9 @@
                                 <button onClick={startCamera} className="btn-cyan text-xl sm:text-3xl md:text-4xl font-black px-12 py-6 sm:py-8 rounded-full animate-pulse shadow-[0_0_35px_rgba(255,107,33,0.4)] flex flex-col items-center gap-1">
                                     <span>{t.startBtn}</span>
                                 </button>
-                                <div className="health-partners" aria-label="活動單位標誌">
-                                    <img className="health-partner-hospital" src="assets/health/nckuh-logo.webp" width="700" height="300" alt="成大醫院 NCKUH" decoding="async" />
-                                    <img className="health-partner-association" src="assets/health/tma-logo.webp" width="320" height="312" alt="台南市醫師公會" decoding="async" />
+                                <div className="tourism-brand tourism-home-logo">
+                                    <img src="assets/tourism-administration-logo.jpg" alt="交通部觀光署 — Taiwan Tourism Administration" />
                                 </div>
-                                
                             </div>
                         )}
 
@@ -425,11 +434,11 @@
                                 </div>
                                 <div className="grid grid-cols-2 gap-6 w-full mb-8">
                                     <div onClick={() => setSelectedChoice('A')} className={`choice-card p-3 rounded-3xl text-center ${selectedChoice === 'A' ? 'selected' : ''}`}>
-                                        <PortraitPreview original={imgA} taskId={taskId} design="A" className="w-full aspect-square object-cover rounded-2xl mb-3 border border-slate-800" alt="Style A" />
+                                        <img src={imgA} className="w-full aspect-square object-cover rounded-2xl mb-3 border border-slate-800" alt="Style A" />
                                         <span className="text-sm sm:text-2xl font-black tracking-wider block">{t.styleA}</span>
                                     </div>
                                     <div onClick={() => setSelectedChoice('B')} className={`choice-card p-3 rounded-3xl text-center ${selectedChoice === 'B' ? 'selected' : ''}`}>
-                                        <PortraitPreview original={imgB} taskId={taskId} design="B" className="w-full aspect-square object-cover rounded-2xl mb-3 border border-slate-800" alt="Style B" />
+                                        <img src={imgB} className="w-full aspect-square object-cover rounded-2xl mb-3 border border-slate-800" alt="Style B" />
                                         <span className="text-sm sm:text-2xl font-black tracking-wider block">{t.styleB}</span>
                                     </div>
                                 </div>
@@ -454,12 +463,12 @@
 
                         {step === 'completed' && (
                             <div className="kiosk-completed flex flex-col items-center w-full max-w-[850px] px-4 text-center">
-                                <h2 className="text-3xl sm:text-5xl font-black text-ai-cyan tracking-widest mb-6 animate-pulse">{t.submittedTitle}<span className="screenshot-note">{lang === 'zh' ? '請截圖' : lang === 'jp' ? ' スクリーンショットを保存' : ' — Please take a screenshot'}</span></h2>
+                                <h2 className="text-3xl sm:text-5xl font-black text-ai-cyan tracking-widest mb-6 animate-pulse">{t.submittedTitle}</h2>
 
                                 <div className="kiosk-result-panel bg-[#0f172a]/85 border-2 border-ai-cyan p-6 sm:p-8 rounded-[2.5rem] w-full mb-6 shadow-[0_0_45px_rgba(255,107,33,0.3)] flex flex-col md:flex-row items-center justify-center gap-8 md:gap-12">
 
                                     <div className="flex flex-col items-center">
-                                        <PortraitPreview original={selectedChoice === 'A' ? imgA : imgB} taskId={taskId} design={selectedChoice} className="kiosk-final-image w-48 h-48 sm:w-64 sm:h-64 object-cover rounded-3xl mb-4 border-2 border-slate-700 shadow-lg" alt="Selected Style" />
+                                        <img src={selectedChoice === 'A' ? imgA : imgB} className="kiosk-final-image w-48 h-48 sm:w-64 sm:h-64 object-cover rounded-3xl mb-4 border-2 border-slate-700 shadow-lg" alt="Selected Style" />
                                         <p className="text-xs sm:text-sm text-slate-400 tracking-[0.2em] font-bold">{t.queueLabel}</p>
                                         <p className="text-5xl sm:text-7xl font-black text-white font-mono drop-shadow-[0_0_20px_#ff6b21]">#{taskId}</p>
                                     </div>
@@ -476,6 +485,7 @@
 
                                 </div>
 
+                                {ticketNeedsCheck && <p role="status" className="text-lg font-bold mb-4">{lang === 'zh' ? '選圖已儲存，出票尚未確認，請出示此號碼洽工作人員。' : lang === 'jp' ? '選択は保存されました。番号をスタッフに見せ、整理券をご確認ください。' : 'Your choice is saved. Please show this number to our staff to check your ticket.'}</p>}
                                 <div className="kiosk-return-actions">
                                 <div className="flex items-center justify-center gap-3 text-ai-cyan text-sm sm:text-xl font-bold tracking-widest bg-ai-cyan/10 px-6 py-3.5 rounded-full border border-ai-cyan/30 shadow-inner">
                                     <i className="fa-solid fa-spinner animate-spin text-lg sm:text-xl"></i>
@@ -508,11 +518,6 @@
 
                     {/* Footer */}
                     <div className="w-full flex flex-col items-center justify-center gap-2 pt-2 z-10">
-                        {step === 'home' && (
-                            <div className="health-slogan-row">
-                                <img src="assets/health/screening-slogan.webp" width="600" height="261" alt="定期篩檢 守護健康" decoding="async" />
-                            </div>
-                        )}
                         {step === 'home' && (
                             <div className="tourism-photo-notice w-full text-center text-xs sm:text-sm leading-relaxed px-2">
                                 <p>點擊「開始體驗」，即同意照片與生成影像用於本次活動的 AI 生成、重新生成及客製製作。</p>
